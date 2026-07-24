@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message App</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f4f4f4;
+        padding:20px;
+    }
+
+    .container{
+        width:400px;
+        margin:auto;
+        background:white;
+        padding:20px;
+        border-radius:8px;
+        box-shadow:0 0 10px gray;
+    }
+
+    h2{
+        text-align:center;
+    }
+
+    input{
+        width:100%;
+        padding:10px;
+        margin-bottom:10px;
+    }
+
+    button{
+        padding:10px 15px;
+        margin:5px;
+        cursor:pointer;
+        border:none;
+        border-radius:5px;
+        color:white;
+    }
+
+    #addBtn{
+        background:green;
+    }
+
+    #clearBtn{
+        background:red; 
+    }
+
+    #messageSection{
+        margin-top:20px;
+        border:1px solid gray;
+        min-height:80px;
+        padding:10px;
+    }
+
+    p{
+        font-weight:bold;
+        color:blue;
+    }
+
+    #count{
+        color:green;
+    }
+
+    .msg{
+        background:#e8f5e9;
+        padding:8px;
+        margin:5px 0;
+        border-radius:5px;
+    }
+
+    .pinBtn{
+        float:right;
+        background:orange;
+        color:white;
+        padding:5px 8px;
+        font-size:12px;
+    }
+
+    .pinned{
+        background:#fff3cd;
+        border:2px solid orange;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Message Application</h2>
+
+<input type="text" id="messageInput" placeholder="Enter message">
+
+<p id="count">Character Count : 0</p>
+
+<button id="addBtn">Add Message</button>
+<button id="clearBtn">Clear All Messages</button>
+
+<div id="messageSection"></div>
+
+<p id="status"></p>
+
+</div>
+
+<script>
+
+let messages=[];
+let pinnedMessage=null;
+
+const input=document.getElementById("messageInput");
+const count=document.getElementById("count");
+const status=document.getElementById("status");
+const messageSection=document.getElementById("messageSection");
+
+input.addEventListener("input",function(){
+    count.textContent="Character Count : "+input.value.length;
+});
+
+function pinMessage(msg){
+    pinnedMessage=msg;
+    status.textContent="Message Pinned";
+    displayMessages();
+}
+
+function displayMessages(){
+
+    messageSection.innerHTML="";
+
+    if(pinnedMessage){
+        let pinDiv=document.createElement("div");
+        pinDiv.className="msg pinned";
+        pinDiv.innerHTML="📌 <b>Pinned:</b> "+pinnedMessage;
+        messageSection.appendChild(pinDiv);
+    }
+
+    messages.forEach(function(msg,index){
+
+        let div=document.createElement("div");
+        div.className="msg";
+
+        let text=document.createElement("span");
+        text.textContent=msg;
+
+        let pinBtn=document.createElement("button");
+        pinBtn.textContent="📌 Pin";
+        pinBtn.className="pinBtn";
+
+        pinBtn.onclick=function(){
+            pinMessage(msg);
+        };
+
+        div.appendChild(text);
+        div.appendChild(pinBtn);
+
+        messageSection.appendChild(div);
+
+        if(msg!==pinnedMessage){
+
+            setTimeout(function(){
+
+                let i=messages.indexOf(msg);
+
+                if(i!=-1){
+                    messages.splice(i,1);
+                    displayMessages();
+                    status.textContent="Message Expired";
+                }
+
+            },10000);
+
+        }
+
+    });
+
+}
+
+document.getElementById("addBtn").addEventListener("click",function(){
+
+    let text=input.value;
+
+    let promise=new Promise(function(resolve,reject){
+
+        if(text.length>=3){
+            resolve(text);
+        }
+        else{
+            reject("Message must contain at least 3 characters");
+        }
+
+    });
+
+    promise.then(function(result){
+
+        status.textContent="Message Added Successfully";
+
+        messages.push(result);
+
+        displayMessages();
+
+        input.value="";
+        count.textContent="Character Count : 0";
+
+    })
+
+    .catch(function(error){
+
+        status.textContent=error;
+
+    });
+
+});
+
+document.getElementById("clearBtn").addEventListener("click",function(){
+
+    messages=[];
+    pinnedMessage=null;
+
+    messageSection.innerHTML="";
+
+    status.textContent="All Messages Cleared";
+
+});
+
+</script>
+
+</body>
+</html>
